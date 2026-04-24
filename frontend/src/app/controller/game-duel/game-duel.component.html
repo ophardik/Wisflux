@@ -1,0 +1,67 @@
+<div class="page">
+  <app-game-header></app-game-header>
+
+  @if (!hasJoined) {
+    <section class="panel">
+      <label for="username">Username</label>
+      <input id="username" [(ngModel)]="username" placeholder="Enter your name" />
+      <button (click)="joinLobby()">Join Lobby</button>
+    </section>
+  } @else {
+    @if (roundBanner) {
+      <div class="banner" [class.banner--success]="roundBanner.kind === 'success'" [class.banner--warning]="roundBanner.kind === 'warning'" [class.banner--info]="roundBanner.kind === 'info'">
+        {{ roundBanner.text }}
+      </div>
+    }
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Lobby</h2>
+        <p><strong>Room:</strong> {{ roomId || 'Waiting...' }}</p>
+        <ul>
+          @for (player of lobbyPlayers; track player.playerId) {
+            <li>
+              {{ player.username }}
+              @if (player.playerId === myPlayerId) {
+                <span>(You)</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Round {{ roundNumber || '-' }} - Tick {{ tickNumber || '-' }}</h2>
+        <div class="tiles">
+          @for (tile of maskedWord; track $index) {
+            <div class="tile">{{ tile }}</div>
+          }
+        </div>
+        <p>Tick seconds: {{ tickSeconds || '-' }}</p>
+        <p class="hint">Each player may submit <strong>one</strong> full-word guess per tick. After you submit, wait for the next tick to guess again.</p>
+        <input
+          [(ngModel)]="guess"
+          [disabled]="!canSubmitGuess || guessUsedThisTick"
+          placeholder="Type full-word guess"
+        />
+        <button (click)="submitGuess()" [disabled]="!canSubmitGuess || guessUsedThisTick">
+          {{ guessUsedThisTick ? 'Guess sent' : 'Submit Guess' }}
+        </button>
+        @if (matchWinner !== null) {
+          <p class="winner">Match winner: {{ getPlayerName(matchWinner) }}</p>
+        }
+      </section>
+
+      <app-scoreboard [players]="lobbyPlayers" [scores]="scores"></app-scoreboard>
+    </div>
+
+    <section class="panel">
+      <h2>Event Log</h2>
+      <ul class="log">
+        @for (item of eventLog; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>
